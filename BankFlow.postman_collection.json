@@ -1,0 +1,399 @@
+{
+  "info": {
+    "name": "BankFlow Banking Workflow",
+    "description": "Run in order; IDs are captured automatically. Fresh emails on every run.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "value": "http://localhost:8080",
+      "key": "baseUrl"
+    },
+    {
+      "value": "",
+      "key": "customerId"
+    },
+    {
+      "value": "",
+      "key": "targetCustomerId"
+    },
+    {
+      "value": "",
+      "key": "accountId"
+    },
+    {
+      "value": "",
+      "key": "targetAccountId"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Health",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test(\"Expected HTTP status\", function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "02 Create source customer",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test(\"Expected HTTP status\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"customerId\", pm.response.json().id);"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ],
+        "url": "{{baseUrl}}/api/customers",
+        "body": {
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "mode": "raw",
+          "raw": "{\"fullName\":\"Aarav Sharma\",\"email\":\"aarav-{{$guid}}@example.com\",\"phone\":\"9876543210\"}"
+        }
+      }
+    },
+    {
+      "name": "03 Create target customer",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test(\"Expected HTTP status\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"targetCustomerId\", pm.response.json().id);"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ],
+        "url": "{{baseUrl}}/api/customers",
+        "body": {
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "mode": "raw",
+          "raw": "{\"fullName\":\"Diya Verma\",\"email\":\"diya-{{$guid}}@example.com\",\"phone\":\"9876543211\"}"
+        }
+      }
+    },
+    {
+      "name": "04 Open source account",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test(\"Expected HTTP status\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"accountId\", pm.response.json().id);"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ],
+        "url": "{{baseUrl}}/api/accounts",
+        "body": {
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "mode": "raw",
+          "raw": "{\"customerId\":{{customerId}},\"accountType\":\"SAVINGS\"}"
+        }
+      }
+    },
+    {
+      "name": "05 Open target account",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test(\"Expected HTTP status\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"targetAccountId\", pm.response.json().id);"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ],
+        "url": "{{baseUrl}}/api/accounts",
+        "body": {
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "mode": "raw",
+          "raw": "{\"customerId\":{{targetCustomerId}},\"accountType\":\"CURRENT\"}"
+        }
+      }
+    },
+    {
+      "name": "06 Deposit INR 1000",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test(\"Expected HTTP status\", function () { pm.response.to.have.status(201); });"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ],
+        "url": "{{baseUrl}}/api/accounts/{{accountId}}/deposits",
+        "body": {
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "mode": "raw",
+          "raw": "{\"amount\":1000.00,\"description\":\"Opening deposit\"}"
+        }
+      }
+    },
+    {
+      "name": "07 Withdraw INR 100",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test(\"Expected HTTP status\", function () { pm.response.to.have.status(201); });"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ],
+        "url": "{{baseUrl}}/api/accounts/{{accountId}}/withdrawals",
+        "body": {
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "mode": "raw",
+          "raw": "{\"amount\":100.00,\"description\":\"Cash withdrawal\"}"
+        }
+      }
+    },
+    {
+      "name": "08 Transfer INR 250",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test(\"Expected HTTP status\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Balance snapshots\", function () { const t = pm.response.json(); pm.expect(t.sourceBalanceAfter).to.eql(650); pm.expect(t.targetBalanceAfter).to.eql(250); });"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ],
+        "url": "{{baseUrl}}/api/transfers",
+        "body": {
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "mode": "raw",
+          "raw": "{\"sourceAccountId\":{{accountId}},\"targetAccountId\":{{targetAccountId}},\"amount\":250.00,\"description\":\"Shared expenses\"}"
+        }
+      }
+    },
+    {
+      "name": "09 Reject overdraft",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test(\"Expected HTTP status\", function () { pm.response.to.have.status(409); });",
+              "pm.test(\"Insufficient funds\", function () { pm.expect(pm.response.json().message).to.eql(\"Insufficient funds\"); });"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "value": "application/json",
+            "key": "Content-Type"
+          }
+        ],
+        "url": "{{baseUrl}}/api/accounts/{{accountId}}/withdrawals",
+        "body": {
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          },
+          "mode": "raw",
+          "raw": "{\"amount\":10000.00}"
+        }
+      }
+    },
+    {
+      "name": "10 Source balance",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test(\"Expected HTTP status\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Source INR 650\", function () { pm.expect(pm.response.json().balance).to.eql(650); });"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/accounts/{{accountId}}/balance"
+      }
+    },
+    {
+      "name": "11 Target balance",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test(\"Expected HTTP status\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Target INR 250\", function () { pm.expect(pm.response.json().balance).to.eql(250); });"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/accounts/{{targetAccountId}}/balance"
+      }
+    },
+    {
+      "name": "12 Source history",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test(\"Expected HTTP status\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Three successful operations\", function () { pm.expect(pm.response.json().totalElements).to.eql(3); });"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/accounts/{{accountId}}/transactions?page=0&size=20"
+      }
+    },
+    {
+      "name": "13 Customer accounts",
+      "event": [
+        {
+          "script": {
+            "exec": [
+              "pm.test(\"Expected HTTP status\", function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/customers/{{customerId}}/accounts?page=0&size=20"
+      }
+    }
+  ]
+}
