@@ -83,7 +83,7 @@ Import `BankFlow.postman_collection.json` into Postman and use **Run collection*
 | GET | `/api/accounts/{id}/transactions` | Paginated history |
 | POST | `/api/accounts/{id}/close` | Close zero-balance account |
 
-See [API examples](docs/API.md), [design notes](docs/ARCHITECTURE.md) and [learning guide](docs/LEARNING.md).
+See [API examples](docs/API.md), [design notes](docs/ARCHITECTURE.md)
 
 ## Verification
 
